@@ -6,8 +6,8 @@
     "en": "Glucose from GlucoDataHandler (CamAPS FX, CGM apps) in Gladys. Not a medical device.",
     "fr": "Glycémie de GlucoDataHandler (CamAPS FX, capteurs) dans Gladys. Pas un dispositif médical."
   },
-  "version": "0.1.0",
-  "docker_image": "ghcr.io/universaloverrun/gladys-glucodatahandler:0.1.0",
+  "version": "0.1.1",
+  "docker_image": "ghcr.io/universaloverrun/gladys-glucodatahandler:0.1.1",
   "gladys_version": ">=5.1.0",
   "categories": ["environment"],
   "webhooks": [

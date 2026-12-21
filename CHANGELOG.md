@@ -6,6 +6,8 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
 ### Added
 
 - Glucose device: value, delta, trend (text and -3..+3), level (-2..+2) and
@@ -21,3 +23,6 @@ uses [semantic versioning](https://semver.org/).
   before the device existed were dropped by Gladys and not sent again. The
   last values are now published as soon as the device is added, and on every
   reconnection.
+
+[Unreleased]: https://github.com/UniversalOverrun/gladys-glucodatahandler/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/UniversalOverrun/gladys-glucodatahandler/releases/tag/v0.1.1
