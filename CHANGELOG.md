@@ -6,6 +6,8 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-21
+
 ### Added
 
 - A catalog cover image.
@@ -28,5 +30,6 @@ uses [semantic versioning](https://semver.org/).
   last values are now published as soon as the device is added, and on every
   reconnection.
 
-[Unreleased]: https://github.com/UniversalOverrun/gladys-glucodatahandler/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/UniversalOverrun/gladys-glucodatahandler/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/UniversalOverrun/gladys-glucodatahandler/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/UniversalOverrun/gladys-glucodatahandler/releases/tag/v0.1.1

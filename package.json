@@ -1,6 +1,6 @@
 {
   "name": "gladys-glucodatahandler",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Gladys Assistant external integration: glucose from GlucoDataHandler (CamAPS FX and other CGM apps).",
   "type": "module",
