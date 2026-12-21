@@ -6,6 +6,10 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- A catalog cover image.
+
 ## [0.1.1] - 2026-12-21
 
 ### Added
