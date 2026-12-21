@@ -14,3 +14,10 @@ uses [semantic versioning](https://semver.org/).
 - Gladys Plus mode: receives GlucoDataHandler's Nightscout upload through a
   Gladys Plus webhook.
 - "Glucose level changed" scene trigger.
+
+### Fixed
+
+- The values stayed empty after adding the device: the readings received
+  before the device existed were dropped by Gladys and not sent again. The
+  last values are now published as soon as the device is added, and on every
+  reconnection.

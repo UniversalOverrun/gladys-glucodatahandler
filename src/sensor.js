@@ -205,7 +205,7 @@ export class GlucoseTracker {
     await this.gladys.publishState(ids.feature(FEATURE.TREND), { text: trendText(direction) });
 
     const previousLevel = this.state ? (this.state.lost ? NO_DATA : this.state.level) : null;
-    this.state = { date: latest.date, sgv: latest.sgv, level, lost: false };
+    this.state = { date: latest.date, sgv: latest.sgv, delta, direction, level, lost: false };
     await this.storage.save(this.state);
     logger.info(`${source}: ${latest.sgv} mg/dL (${level}, ${direction ?? 'no trend'})`);
 
@@ -213,6 +213,36 @@ export class GlucoseTracker {
       await this.fireLevelChanged(level, previousLevel, latest.sgv, direction);
     }
     return fresh.length;
+  }
+
+  /**
+   * Publish the last known values again, without scene events. Gladys drops
+   * the states of a device that is not created yet: called when the user
+   * adds the device, and on every (re)connection.
+   */
+  async republish() {
+    await this.load();
+    if (!this.state) return false;
+    const ids = deviceIds(this.gladys);
+    const { sgv, delta = null, direction = null, level, lost } = this.state;
+    const states = [
+      { device_feature_external_id: ids.feature(FEATURE.GLUCOSE), state: sgv },
+      {
+        device_feature_external_id: ids.feature(FEATURE.TREND_INDEX),
+        state: trendIndex(direction),
+      },
+      { device_feature_external_id: ids.feature(FEATURE.LEVEL), state: LEVELS[level] ?? 0 },
+      { device_feature_external_id: ids.feature(FEATURE.DATA_LOST), state: lost ? 1 : 0 },
+    ];
+    if (delta !== null) {
+      states.push({
+        device_feature_external_id: ids.feature(FEATURE.DELTA),
+        state: Math.round(delta * 10) / 10,
+      });
+    }
+    await this.gladys.publishStates(states);
+    await this.gladys.publishState(ids.feature(FEATURE.TREND), { text: trendText(direction) });
+    return true;
   }
 
   /** Flag the data as lost once no value came for `stale_minutes`. */

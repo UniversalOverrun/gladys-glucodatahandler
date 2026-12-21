@@ -151,3 +151,21 @@ test('connection status asks for a setup when nothing is configured', async () =
   await gladys.fake.configUpdated({ phone_address: '192.168.1.42' });
   assert.equal(gladys.fake.connectionStatus.connected, true);
 });
+
+test('values read before the device is added show up once it is created', async () => {
+  const fetchImpl = async () =>
+    new Response(JSON.stringify([{ date: T0 + 9 * MIN, sgv: 174, direction: 'Flat', delta: 2 }]));
+  const { gladys, ids, device } = await setup({
+    config: { phone_address: '192.168.1.14' },
+    fetchImpl,
+  });
+  // Like the real Gladys: states of a device not created yet are dropped.
+  const published = () =>
+    gladys.fake.states.filter((s) => s.device_feature_external_id === ids.feature(FEATURE.GLUCOSE));
+  const before = published().length;
+  await gladys.fake.action('test_local');
+  await gladys.fake.deviceCreated(device);
+  assert.ok(published().length > before);
+  assert.equal(gladys.fake.lastState(ids.feature(FEATURE.GLUCOSE)), 174);
+  assert.match(gladys.fake.lastState(ids.feature(FEATURE.TREND)), /stable/);
+});

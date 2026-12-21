@@ -58,6 +58,14 @@ export function registerHandlers(gladys, { storage, fetchImpl = fetch, now } = {
 
   gladys.onScanRequest(publishDevices);
 
+  // States published before the user added the device were dropped by Gladys:
+  // send the last known values as soon as it exists.
+  gladys.onDeviceCreated(async (device) => {
+    if (device.external_id !== deviceIds(gladys).device) return;
+    await tracker.republish();
+    await readLocal();
+  });
+
   gladys.onPoll(async (device) => {
     if (device.external_id !== deviceIds(gladys).device) return;
     await readLocal();
@@ -129,6 +137,8 @@ export function registerHandlers(gladys, { storage, fetchImpl = fetch, now } = {
       config = normalizeConfig(await gladys.getConfig());
       await publishDevices();
       await reportStatus();
+      await tracker.republish().catch((err) => logger.debug(`Republish skipped: ${err.message}`));
+      await readLocal();
     } catch (err) {
       logger.error('Post-connection initialization failed', err);
     }
