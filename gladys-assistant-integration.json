@@ -1,0 +1,174 @@
+{
+  "manifest_version": 1,
+  "type": "device",
+  "name": "GlucoDataHandler",
+  "description": {
+    "en": "Glucose from GlucoDataHandler (CamAPS FX, CGM apps) in Gladys. Not a medical device.",
+    "fr": "Glycémie de GlucoDataHandler (CamAPS FX, capteurs) dans Gladys. Pas un dispositif médical."
+  },
+  "version": "0.1.0",
+  "docker_image": "ghcr.io/universaloverrun/gladys-glucodatahandler:0.1.0",
+  "gladys_version": ">=5.1.0",
+  "categories": ["environment"],
+  "webhooks": [
+    {
+      "key": "nightscout",
+      "label": { "en": "GlucoDataHandler upload", "fr": "Envoi GlucoDataHandler" },
+      "mode": "fire_and_forget"
+    }
+  ],
+  "config_schema": [
+    {
+      "key": "intro",
+      "type": "section",
+      "label": {
+        "en": "Two ways to receive your glucose",
+        "fr": "Deux façons de recevoir la glycémie"
+      },
+      "description": {
+        "en": "Local mode: Gladys reads GlucoDataHandler on your phone over the home Wi-Fi (enable \"Local web server\" and \"Open web server\"). Gladys Plus mode: GlucoDataHandler sends each value to Gladys from anywhere (Nightscout upload). Use one or both. Not a medical device: your CamAPS alarms remain the reference.",
+        "fr": "Mode local : Gladys lit GlucoDataHandler sur votre téléphone via le Wi-Fi de la maison (activez le « Serveur web local » et « Ouvrir le serveur web »). Mode Gladys Plus : GlucoDataHandler envoie chaque valeur à Gladys depuis n'importe où (téléversement Nightscout). Utilisez l'un, l'autre ou les deux. Pas un dispositif médical : les alarmes CamAPS font foi."
+      },
+      "links": [
+        {
+          "url": "https://github.com/pachi81/GlucoDataHandler",
+          "label": { "en": "GlucoDataHandler", "fr": "GlucoDataHandler" }
+        }
+      ]
+    },
+    {
+      "key": "phone_address",
+      "type": "string",
+      "label": { "en": "Phone address (local mode)", "fr": "Adresse du téléphone (mode local)" },
+      "description": {
+        "en": "IP address of the phone on your network. Give it a fixed address in your router. Leave empty to disable the local mode.",
+        "fr": "Adresse IP du téléphone sur votre réseau. Fixez-la dans votre box. Laissez vide pour désactiver le mode local."
+      },
+      "placeholder": { "en": "e.g. 192.168.1.42", "fr": "ex. 192.168.1.42" },
+      "required": false,
+      "default": ""
+    },
+    {
+      "key": "api_secret",
+      "type": "secret",
+      "label": { "en": "API secret (local mode)", "fr": "Secret API (mode local)" },
+      "description": {
+        "en": "The API secret set in GlucoDataHandler's local web service, if any.",
+        "fr": "Le secret API réglé dans le service web local de GlucoDataHandler, s'il y en a un."
+      },
+      "required": false
+    },
+    {
+      "key": "thresholds",
+      "type": "section",
+      "label": { "en": "Alert thresholds (mg/dL)", "fr": "Seuils d'alerte (mg/dL)" },
+      "description": {
+        "en": "They set the \"Level\" feature and the \"Glucose level changed\" scene trigger.",
+        "fr": "Ils fixent la fonctionnalité « Niveau » et le déclencheur de scène « Le niveau de glycémie a changé »."
+      }
+    },
+    {
+      "key": "very_low",
+      "type": "number",
+      "label": { "en": "Very low below", "fr": "Très bas en dessous de" },
+      "required": false,
+      "default": 54,
+      "min": 30,
+      "max": 100
+    },
+    {
+      "key": "low",
+      "type": "number",
+      "label": { "en": "Low below", "fr": "Bas en dessous de" },
+      "required": false,
+      "default": 70,
+      "min": 40,
+      "max": 120
+    },
+    {
+      "key": "high",
+      "type": "number",
+      "label": { "en": "High above", "fr": "Haut au-dessus de" },
+      "required": false,
+      "default": 180,
+      "min": 120,
+      "max": 300
+    },
+    {
+      "key": "very_high",
+      "type": "number",
+      "label": { "en": "Very high above", "fr": "Très haut au-dessus de" },
+      "required": false,
+      "default": 250,
+      "min": 150,
+      "max": 400
+    },
+    {
+      "key": "stale_minutes",
+      "type": "number",
+      "label": { "en": "Data lost after (minutes)", "fr": "Données perdues après (minutes)" },
+      "description": {
+        "en": "Without a new value for this long, \"Data lost\" switches to 1.",
+        "fr": "Sans nouvelle valeur pendant cette durée, « Données perdues » passe à 1."
+      },
+      "required": false,
+      "default": 15,
+      "min": 5,
+      "max": 120
+    }
+  ],
+  "actions": [
+    {
+      "key": "show_setup",
+      "label": {
+        "en": "Show the Gladys Plus upload URL",
+        "fr": "Afficher l'adresse d'envoi Gladys Plus"
+      },
+      "timeout_seconds": 15
+    },
+    {
+      "key": "test_local",
+      "label": { "en": "Test the local connection", "fr": "Tester la connexion locale" },
+      "timeout_seconds": 15
+    }
+  ],
+  "scene_triggers": [
+    {
+      "key": "glucose_level_changed",
+      "label": { "en": "Glucose level changed", "fr": "Le niveau de glycémie a changé" },
+      "description": {
+        "en": "The glucose moved to another level (very low, low, normal, high, very high) or the data was lost.",
+        "fr": "La glycémie est passée à un autre niveau (très bas, bas, normal, haut, très haut) ou les données sont perdues."
+      },
+      "fields": [
+        {
+          "key": "level",
+          "type": "multi_select",
+          "label": { "en": "New level", "fr": "Nouveau niveau" },
+          "options": [
+            { "value": "very_low", "label": { "en": "Very low", "fr": "Très bas" } },
+            { "value": "low", "label": { "en": "Low", "fr": "Bas" } },
+            { "value": "normal", "label": { "en": "Normal", "fr": "Normal" } },
+            { "value": "high", "label": { "en": "High", "fr": "Haut" } },
+            { "value": "very_high", "label": { "en": "Very high", "fr": "Très haut" } },
+            { "value": "no_data", "label": { "en": "Data lost", "fr": "Données perdues" } }
+          ]
+        }
+      ],
+      "variables": [
+        { "key": "level", "type": "string", "label": { "en": "Level", "fr": "Niveau" } },
+        {
+          "key": "previous_level",
+          "type": "string",
+          "label": { "en": "Previous level", "fr": "Niveau précédent" }
+        },
+        {
+          "key": "glucose",
+          "type": "number",
+          "label": { "en": "Glucose (mg/dL)", "fr": "Glycémie (mg/dL)" }
+        },
+        { "key": "trend", "type": "string", "label": { "en": "Trend", "fr": "Tendance" } }
+      ]
+    }
+  ]
+}

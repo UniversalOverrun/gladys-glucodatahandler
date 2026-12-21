@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this integration are documented in this file. The format
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+uses [semantic versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Glucose device: value, delta, trend (text and -3..+3), level (-2..+2) and
+  data lost flag.
+- Local mode: reads GlucoDataHandler's local web server over the home network.
+- Gladys Plus mode: receives GlucoDataHandler's Nightscout upload through a
+  Gladys Plus webhook.
+- "Glucose level changed" scene trigger.
