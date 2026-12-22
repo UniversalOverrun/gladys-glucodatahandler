@@ -31,6 +31,8 @@ export const FEATURE = {
 
 export const SCENE_TRIGGER = 'glucose_level_changed';
 export const NO_DATA = 'no_data';
+// Stored in the users' dashboards: never rename it.
+export const WIDGET_KEY = 'glucose';
 
 // A delta only makes sense against a close previous value.
 const MAX_DELTA_GAP_MS = 15 * 60 * 1000;
@@ -207,6 +209,7 @@ export class GlucoseTracker {
     const previousLevel = this.state ? (this.state.lost ? NO_DATA : this.state.level) : null;
     this.state = { date: latest.date, sgv: latest.sgv, delta, direction, level, lost: false };
     await this.storage.save(this.state);
+    this.refreshWidget();
     logger.info(`${source}: ${latest.sgv} mg/dL (${level}, ${direction ?? 'no trend'})`);
 
     if (previousLevel !== level) {
@@ -255,9 +258,19 @@ export class GlucoseTracker {
     const previousLevel = this.state.level;
     this.state = { ...this.state, lost: true };
     await this.storage.save(this.state);
+    this.refreshWidget();
     logger.warn(`No glucose value for ${config.stale_minutes} minutes`);
     await this.fireLevelChanged(NO_DATA, previousLevel, null, null);
     return true;
+  }
+
+  /** Ask the dashboards to reload the widget, best effort. */
+  refreshWidget() {
+    try {
+      this.gladys.requestWidgetRefresh(WIDGET_KEY);
+    } catch (err) {
+      logger.debug(`Widget refresh skipped: ${err.message}`);
+    }
   }
 
   async fireLevelChanged(level, previousLevel, sgv, direction) {

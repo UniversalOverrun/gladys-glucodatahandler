@@ -6,6 +6,21 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- "Glucose" dashboard widget: latest value, trend arrow, change over 5 minutes
+  and history chart.
+- "Test the Gladys Plus mode" button: checks the whole path through Gladys
+  Plus without adding a glucose value, and tells when the phone last sent one.
+
+### Changed
+
+- The Configuration screen says step by step what to enter in GlucoDataHandler,
+  and which of the two displayed addresses to copy.
+- The documentation explains why the Discovery tab shows "Unknown" features.
+- The local test button is now named "Test the local mode and fetch the glucose
+  now", and says whether a new value was saved.
+
 ## [0.1.3] - 2026-12-22
 
 ### Security

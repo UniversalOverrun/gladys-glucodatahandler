@@ -17,7 +17,7 @@ const manifest = JSON.parse(
 const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
 
 const keysOf = (list) => (list ?? []).map((entry) => entry.key);
-const HANDLED_ACTIONS = ['show_setup', 'test_local'];
+const HANDLED_ACTIONS = ['show_setup', 'test_plus', 'test_local'];
 
 test('every manifest action has a handler, and vice versa', () => {
   assert.deepEqual(keysOf(manifest.actions).sort(), [...HANDLED_ACTIONS].sort());

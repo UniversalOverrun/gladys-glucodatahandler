@@ -49,7 +49,8 @@ The server uses port 17580: enable it in one app only
 
 In **Gladys**, Integrations → GlucoDataHandler → Configuration: fill in the
 **phone address** (e.g. `192.168.1.42`) and the **API secret**, save, then
-click **Test the local connection**.
+click **Test the local mode and fetch the glucose now**. This button saves the
+phone's latest value in Gladys right away, without waiting for the next minute.
 
 ### Gladys Plus mode (anywhere)
 
@@ -58,10 +59,29 @@ Gladys Plus.
 
 1. In the Configuration screen, **Gladys Plus webhooks** block: paste your
    Gladys Plus Open API key and save.
-2. Click **Show the Gladys Plus upload URL** and copy it. It ends with
-   `?gdh=`: keep that ending, it is required.
+2. Further down, in **Actions**, click **Get the address to paste in
+   GlucoDataHandler** and copy the whole address shown **in green**.
 3. In **GlucoDataHandler**: menu ⋮ → **Settings** → **Transfer values** →
-   **Nightscout upload**. Enable the upload, paste the URL, leave the secret empty.
+   **Nightscout upload**, then fill in:
+
+   | GlucoDataHandler field | What to enter                                  |
+   | ---------------------- | ---------------------------------------------- |
+   | Enable                 | yes                                            |
+   | Nightscout URL         | the green address, up to `?gdh=` included      |
+   | API secret             | nothing                                        |
+   | Access token           | nothing                                        |
+   | Interval               | 1, to receive each value as soon as it is read |
+
+4. Click **Test the Gladys Plus mode**. The test goes through Gladys Plus like
+   the phone does, without adding a fake glucose value, and tells when the
+   phone last sent one.
+
+**Two addresses look alike.** The one in the "Gladys Plus webhooks" block,
+displayed by Gladys, is incomplete: the `?gdh=` ending is missing. Do not copy
+it, GlucoDataHandler could not send anything.
+
+In this mode the phone does the sending: Gladys cannot force it to send a
+value. To fetch the glucose on demand, set up the local mode too.
 
 Keep this URL secret: anyone who knows it can send values to your Gladys.
 
@@ -70,11 +90,26 @@ Keep this URL secret: anyone who knows it can send values to your Gladys.
 Integrations → GlucoDataHandler → **Discovery**, then **Add** the Glycémie
 device.
 
+## Dashboard widget
+
+The **Glucose** widget shows the latest value (colored from your thresholds),
+the trend arrow, the change over 5 minutes and the chart.
+
+1. Add the Glycémie device first (above): the chart uses its history.
+2. Edit your dashboard and add the **Glucose** widget, in the GlucoDataHandler
+   section.
+3. Choose the **chart period** (12 hours by default) and save.
+
+When the data is lost, the value turns grey and the arrow disappears.
+
 ## Troubleshooting
 
 - **Local test fails**: the phone must be on the same Wi-Fi as Gladys, with
   the "open to the network" option enabled and the same IP. Disable battery
   optimization for GlucoDataHandler.
-- **Nothing through Gladys Plus**: check that the URL ends with `?gdh=` and
+- **Nothing through Gladys Plus**: click **Test the Gladys Plus mode**, then check that the URL ends with `?gdh=` and
   that the Nightscout upload is enabled in GlucoDataHandler.
+- **"Unknown" in the Discovery tab**: this is expected. Gladys shows the
+  category of each feature there, not its name, and has no category for glucose.
+  The real names show up once the device is added.
 - **Units**: values and thresholds are always in mg/dL.
