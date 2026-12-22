@@ -8,10 +8,21 @@ import { hashSecret } from '../src/glucose.js';
 const MIN = 60_000;
 const T0 = Date.parse('2026-12-21T10:00:00Z');
 
-async function setup({ config = {}, fetchImpl, now = () => T0 + 10 * MIN, storage } = {}) {
+async function setup({
+  config = {},
+  fetchImpl,
+  now = () => T0 + 10 * MIN,
+  storage,
+  testTimeoutMs,
+} = {}) {
   const gladys = createFakeGladys();
   gladys.fake.config = config;
-  const app = registerHandlers(gladys, { storage: storage ?? memoryStorage(), fetchImpl, now });
+  const app = registerHandlers(gladys, {
+    storage: storage ?? memoryStorage(),
+    fetchImpl,
+    now,
+    testTimeoutMs,
+  });
   await gladys.connect();
   const ids = deviceIds(gladys);
   const device = { ...buildDevice(gladys), features: buildDevice(gladys).features };
@@ -168,4 +179,72 @@ test('values read before the device is added show up once it is created', async 
   assert.ok(published().length > before);
   assert.equal(gladys.fake.lastState(ids.feature(FEATURE.GLUCOSE)), 174);
   assert.match(gladys.fake.lastState(ids.feature(FEATURE.TREND)), /stable/);
+});
+
+const PLUS = {
+  available: true,
+  webhooks: [{ key: 'nightscout', mode: 'fire_and_forget', url: 'https://plus.example/hook/abc' }],
+};
+
+test('test_plus asks for the Open API key when the webhooks are off', async () => {
+  const { gladys } = await setup();
+  const ack = await gladys.fake.action('test_plus');
+  assert.match(ack.data.message.fr, /pas activés/);
+});
+
+test('test_plus goes through Gladys Plus and back without adding a value', async () => {
+  let now = T0 + 10 * MIN;
+  const calls = [];
+  const env = await setup({
+    now: () => now,
+    fetchImpl: async (url, options) => {
+      calls.push(url);
+      await env.gladys.fake.webhook('nightscout', { method: 'POST', body: options.body });
+      return new Response('{}');
+    },
+  });
+  const { gladys } = env;
+  await gladys.fake.webhookUpdated(PLUS);
+
+  let ack = await gladys.fake.action('test_plus');
+  assert.equal(calls[0], 'https://plus.example/hook/abc?gdh=/api/v1/entries');
+  assert.match(ack.data.message.fr, /fonctionne, mais le téléphone n'a encore rien envoyé/);
+  assert.equal(gladys.fake.states.length, 0);
+
+  await gladys.fake.webhook('nightscout', { method: 'POST', body: upload([120, 9]) });
+  now += 3 * MIN;
+  ack = await gladys.fake.action('test_plus');
+  assert.match(ack.data.message.fr, /il y a 3 min/);
+});
+
+test('test_plus explains each failure without showing the secret URL', async () => {
+  const cases = [
+    [async () => new Response('', { status: 401 }), /HTTP 401/],
+    [async () => new Response('{}'), /pas revenu/],
+    [
+      async (url) => {
+        throw new Error(`cannot reach ${url}`);
+      },
+      /ne répond pas/,
+    ],
+  ];
+  for (const [fetchImpl, expected] of cases) {
+    const { gladys } = await setup({ fetchImpl, testTimeoutMs: 50 });
+    await gladys.fake.webhookUpdated(PLUS);
+    const { message } = (await gladys.fake.action('test_plus')).data;
+    assert.match(message.fr, expected);
+    assert.doesNotMatch(message.fr + message.en, /plus\.example/);
+  }
+});
+
+test('test_local fetches the value now and says whether it is new', async () => {
+  const fetchImpl = async () =>
+    new Response(JSON.stringify([{ date: T0 + 8 * MIN, sgv: 131, direction: 'Flat' }]));
+  const { gladys, ids } = await setup({ fetchImpl });
+  await gladys.fake.configUpdated({ phone_address: '192.168.1.42' });
+  let ack = await gladys.fake.action('test_local');
+  assert.match(ack.data.message.fr, /131 mg\/dL, il y a 2 min \(nouvelle valeur/);
+  assert.equal(gladys.fake.lastState(ids.feature(FEATURE.GLUCOSE)), 131);
+  ack = await gladys.fake.action('test_local');
+  assert.match(ack.data.message.fr, /l'avait déjà/);
 });

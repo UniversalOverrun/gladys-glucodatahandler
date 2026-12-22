@@ -3,6 +3,7 @@
 // against the SDK's fake Gladys.
 // -----------------------------------------------------------------------------
 
+import { randomUUID } from 'node:crypto';
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { localBaseUrl, normalizeConfig } from './config.js';
 import { parseEntries } from './glucose.js';
@@ -12,6 +13,17 @@ import { GlucoseTracker, buildDevice, deviceIds } from './sensor.js';
 const logger = createLogger({ name: 'app' });
 
 export const WEBHOOK_KEY = 'nightscout';
+
+// Entry type of the test message: parseEntries drops any type but "sgv", so a
+// test can never be taken for a glucose value.
+const TEST_ENTRY_TYPE = 'gladys-test';
+// Whole round trip of the test, below the action's timeout_seconds.
+const TEST_TIMEOUT_MS = 12_000;
+
+const NO_WEBHOOK_MESSAGE = {
+  en: 'Gladys Plus webhooks are not enabled: paste your Gladys Plus Open API key in the "Gladys Plus webhooks" block, save, then click again. The local mode works without it.',
+  fr: 'Les webhooks Gladys Plus ne sont pas activés : collez votre clé Open API Gladys Plus dans le bloc « Webhooks Gladys Plus », enregistrez puis recliquez. Le mode local fonctionne sans.',
+};
 
 /**
  * URL to paste in GlucoDataHandler. GlucoDataHandler appends
@@ -23,10 +35,17 @@ export function uploadUrlFor(webhookUrl) {
   return `${webhookUrl}${webhookUrl.includes('?') ? '&' : '?'}gdh=`;
 }
 
-export function registerHandlers(gladys, { storage, fetchImpl = fetch, now } = {}) {
+export function registerHandlers(
+  gladys,
+  { storage, fetchImpl = fetch, now, testTimeoutMs = TEST_TIMEOUT_MS } = {},
+) {
   let config = normalizeConfig();
   const tracker = new GlucoseTracker(gladys, storage, now);
   let lastLocalError = null;
+  // When the phone last sent values through Gladys Plus, since this start.
+  let lastUpload = null;
+  // The running Gladys Plus test: { id, resolve }.
+  let pendingTest = null;
 
   const publishDevices = () => gladys.publishDiscoveredDevices([buildDevice(gladys)]);
 
@@ -74,25 +93,97 @@ export function registerHandlers(gladys, { storage, fetchImpl = fetch, now } = {
 
   gladys.onWebhook(WEBHOOK_KEY, async ({ method, body }) => {
     if (method && method.toUpperCase() !== 'POST') return;
+    if (pendingTest) {
+      const text = typeof body === 'string' ? body : JSON.stringify(body ?? '');
+      if (text.includes(pendingTest.id)) {
+        pendingTest.resolve(true);
+        return;
+      }
+    }
     const readings = parseEntries(body);
+    if (readings.length > 0) lastUpload = tracker.now();
     await tracker.ingest(readings, config, 'gladys-plus');
   });
 
   gladys.onWebhookUpdated(() => reportStatus());
 
-  gladys.onAction('show_setup', async () => {
+  async function getUploadUrl() {
     const { available, webhooks } = await gladys.getWebhooks();
     const hook = webhooks?.find((w) => w.key === WEBHOOK_KEY);
-    if (!available || !hook) {
+    return available && hook ? uploadUrlFor(hook.url) : null;
+  }
+
+  gladys.onAction('show_setup', async () => {
+    const url = await getUploadUrl();
+    if (!url) return NO_WEBHOOK_MESSAGE;
+    // The URL comes last, so nothing can be copied after it by mistake.
+    return {
+      en: `In GlucoDataHandler: Settings, Transfer values, Nightscout upload. Enable it, leave the API secret and the access token empty, and paste this whole address (up to ?gdh= included, keep it secret) in the Nightscout URL: ${url}`,
+      fr: `Dans GlucoDataHandler : Paramètres, Transférer les valeurs, Téléversement Nightscout. Activez-le, laissez « API secret » et « Token d'accès » vides, et collez toute cette adresse (jusqu'à ?gdh= compris, gardez-la secrète) dans « URL Nightscout » : ${url}`,
+    };
+  });
+
+  // Takes the same road as the phone: the public URL, Gladys Plus, then back
+  // here through the webhook handler. Resolves to null when it works, or to
+  // the reason of the failure. The URL holds the user's key: never show it.
+  async function pingGladysPlus(url) {
+    const id = randomUUID();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), testTimeoutMs);
+    const { signal } = controller;
+    const received = new Promise((resolve) => {
+      pendingTest = { id, resolve };
+      signal.addEventListener('abort', () => resolve(false), { once: true });
+    });
+    try {
+      const response = await fetchImpl(`${url}/api/v1/entries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify([{ type: TEST_ENTRY_TYPE, id }]),
+        signal,
+      });
+      if (!response.ok) return { status: response.status };
+      return (await received) ? null : { lost: true };
+    } catch {
+      return { unreachable: true };
+    } finally {
+      clearTimeout(timer);
+      if (pendingTest?.id === id) pendingTest = null;
+    }
+  }
+
+  gladys.onAction('test_plus', async () => {
+    const url = await getUploadUrl();
+    if (!url) return NO_WEBHOOK_MESSAGE;
+    const failure = await pingGladysPlus(url);
+    if (failure?.status) {
       return {
-        en: 'Gladys Plus webhooks are not enabled: paste your Gladys Plus Open API key in the "Gladys Plus webhooks" block, save, then click again. The local mode works without it.',
-        fr: 'Les webhooks Gladys Plus ne sont pas activés : collez votre clé Open API Gladys Plus dans le bloc « Webhooks Gladys Plus », enregistrez puis recliquez. Le mode local fonctionne sans.',
+        en: `Gladys Plus refused the test (HTTP ${failure.status}). Check your Open API key in the "Gladys Plus webhooks" block.`,
+        fr: `Gladys Plus a refusé le test (HTTP ${failure.status}). Vérifiez votre clé Open API dans le bloc « Webhooks Gladys Plus ».`,
       };
     }
-    const url = uploadUrlFor(hook.url);
+    if (failure?.unreachable) {
+      return {
+        en: 'Gladys Plus did not answer. Check the Internet connection of Gladys, then try again.',
+        fr: 'Gladys Plus ne répond pas. Vérifiez la connexion Internet de Gladys, puis réessayez.',
+      };
+    }
+    if (failure) {
+      return {
+        en: 'Gladys Plus accepted the test, but it never came back to Gladys. Check that Gladys is connected to Gladys Plus, then try again.',
+        fr: "Gladys Plus a accepté le test, mais il n'est pas revenu jusqu'à Gladys. Vérifiez que Gladys est bien connectée à Gladys Plus, puis réessayez.",
+      };
+    }
+    if (lastUpload === null) {
+      return {
+        en: 'Gladys Plus works, but the phone has not sent any value since the integration started. Wait 5 minutes and test again. If nothing comes, check in GlucoDataHandler that the Nightscout upload is enabled and that its URL ends with ?gdh=.',
+        fr: "Gladys Plus fonctionne, mais le téléphone n'a encore rien envoyé depuis le démarrage de l'intégration. Attendez 5 minutes et refaites le test. Si rien n'arrive, vérifiez dans GlucoDataHandler que le téléversement Nightscout est activé et que son URL se termine par ?gdh=.",
+      };
+    }
+    const minutes = Math.round((tracker.now() - lastUpload) / 60000);
     return {
-      en: `In GlucoDataHandler, Nightscout upload, paste this URL (keep it secret): ${url}`,
-      fr: `Dans GlucoDataHandler, envoi Nightscout, collez cette adresse (gardez-la secrète) : ${url}`,
+      en: `Gladys Plus works. Last upload received from the phone: ${minutes} min ago.`,
+      fr: `Gladys Plus fonctionne. Dernier envoi reçu du téléphone : il y a ${minutes} min.`,
     };
   });
 
@@ -112,11 +203,11 @@ export function registerHandlers(gladys, { storage, fetchImpl = fetch, now } = {
           fr: "Le téléphone répond, mais GlucoDataHandler n'a pas encore de valeur.",
         };
       }
-      await tracker.ingest(readings, config, 'local');
-      const minutes = Math.round((Date.now() - latest.date) / 60000);
+      const added = await tracker.ingest(readings, config, 'local');
+      const minutes = Math.round((tracker.now() - latest.date) / 60000);
       return {
-        en: `Connected: ${latest.sgv} mg/dL, ${minutes} min ago.`,
-        fr: `Connecté : ${latest.sgv} mg/dL, il y a ${minutes} min.`,
+        en: `Connected: ${latest.sgv} mg/dL, ${minutes} min ago (${added > 0 ? 'new value saved in Gladys' : 'Gladys already had it'}).`,
+        fr: `Connecté : ${latest.sgv} mg/dL, il y a ${minutes} min (${added > 0 ? 'nouvelle valeur enregistrée dans Gladys' : "Gladys l'avait déjà"}).`,
       };
     } catch (err) {
       return {

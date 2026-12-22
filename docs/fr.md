@@ -62,7 +62,9 @@ Dans **Gladys**, Intégrations → GlucoDataHandler → Configuration :
 
 1. **Adresse du téléphone** : son IP, par exemple `192.168.1.42`.
 2. **Secret API** : le même que dans GlucoDataHandler.
-3. Enregistrez, puis cliquez **Tester la connexion locale**.
+3. Enregistrez, puis cliquez **Tester le mode local et récupérer la
+   glycémie maintenant**. Ce bouton enregistre aussitôt la dernière valeur du
+   téléphone dans Gladys, sans attendre la prochaine minute.
 
 ### Mode Gladys Plus (partout)
 
@@ -72,11 +74,30 @@ Gladys Plus, même loin de chez vous.
 1. Dans Gladys, Intégrations → GlucoDataHandler → Configuration, bloc
    **Webhooks Gladys Plus** : collez votre clé Open API Gladys Plus
    (Paramètres → Open API) et enregistrez.
-2. Cliquez **Afficher l'adresse d'envoi Gladys Plus** et copiez l'adresse.
-   Elle se termine par `?gdh=` : gardez cette fin, elle est nécessaire.
+2. Plus bas, dans **Actions**, cliquez **Obtenir l'adresse à coller dans
+   GlucoDataHandler** et copiez toute l'adresse affichée **en vert**.
 3. Dans **GlucoDataHandler** : menu ⋮ → **Paramètres** → **Transférer les
-   valeurs** → **Téléversement Nightscout**. Activez-le, collez l'adresse
-   dans l'URL et laissez le secret vide.
+   valeurs** → **Téléversement Nightscout**, puis remplissez :
+
+   | Champ de GlucoDataHandler | Ce qu'il faut mettre                               |
+   | ------------------------- | -------------------------------------------------- |
+   | Activer                   | oui                                                |
+   | URL Nightscout            | l'adresse en vert, jusqu'à `?gdh=` compris         |
+   | API secret                | rien                                               |
+   | Token d'accès             | rien                                               |
+   | Intervalle                | 1, pour recevoir chaque valeur dès qu'elle est lue |
+
+4. Cliquez **Tester le mode Gladys Plus**. Le test passe par Gladys Plus comme
+   le ferait le téléphone, sans ajouter de fausse glycémie, et indique quand le
+   téléphone a envoyé sa dernière valeur.
+
+**Deux adresses se ressemblent.** Celle du bloc « Webhooks Gladys Plus »,
+affichée par Gladys, est incomplète : il lui manque la fin `?gdh=`. Ne la
+copiez pas, GlucoDataHandler ne pourrait rien envoyer.
+
+Dans ce mode, c'est le téléphone qui envoie : Gladys ne peut pas le forcer à
+envoyer une valeur. Pour récupérer la glycémie à la demande, configurez aussi
+le mode local.
 
 Gardez cette adresse secrète : quiconque la connaît peut envoyer des valeurs
 à votre Gladys.
@@ -97,10 +118,14 @@ tableau de bord.
 
 ## Dépannage
 
-- **Tester la connexion locale échoue** : vérifiez que le téléphone est sur le
+- **Le test du mode local échoue** : vérifiez que le téléphone est sur le
   même Wi-Fi que Gladys, que l'option « Ouvrir le serveur web » est activée, et que
   l'IP n'a pas changé. Certains téléphones coupent les apps en arrière-plan :
   désactivez l'optimisation de batterie pour GlucoDataHandler.
-- **Aucune valeur par Gladys Plus** : vérifiez que l'adresse collée se termine
+- **Aucune valeur par Gladys Plus** : cliquez **Tester le mode Gladys Plus**, puis vérifiez que l'adresse collée se termine
   bien par `?gdh=` et que le téléversement Nightscout est activé dans GlucoDataHandler.
+- **« Inconnu » dans l'onglet Découverte** : c'est normal. Gladys y affiche la
+  catégorie de chaque fonctionnalité, pas son nom, et n'a pas de catégorie pour
+  la glycémie. Les vrais noms (Glycémie, Variation, Niveau…) apparaissent une
+  fois l'appareil ajouté.
 - **Unités** : les valeurs sont toujours en mg/dL (les seuils aussi).

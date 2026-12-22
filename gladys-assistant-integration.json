@@ -14,7 +14,10 @@
   "webhooks": [
     {
       "key": "nightscout",
-      "label": { "en": "GlucoDataHandler upload", "fr": "Envoi GlucoDataHandler" },
+      "label": {
+        "en": "GlucoDataHandler upload (do not copy this incomplete address: use the \"Get the address to paste\" button below)",
+        "fr": "Envoi GlucoDataHandler (ne copiez pas cette adresse incomplète : utilisez le bouton « Obtenir l'adresse à coller » plus bas)"
+      },
       "mode": "fire_and_forget"
     }
   ],
@@ -27,8 +30,8 @@
         "fr": "Deux façons de recevoir la glycémie"
       },
       "description": {
-        "en": "Local mode: Gladys reads GlucoDataHandler on your phone over the home Wi-Fi (enable \"Local web server\" and \"Open web server\"). Gladys Plus mode: GlucoDataHandler sends each value to Gladys from anywhere (Nightscout upload). Use one or both. Not a medical device: your CamAPS alarms remain the reference.",
-        "fr": "Mode local : Gladys lit GlucoDataHandler sur votre téléphone via le Wi-Fi de la maison (activez le « Serveur web local » et « Ouvrir le serveur web »). Mode Gladys Plus : GlucoDataHandler envoie chaque valeur à Gladys depuis n'importe où (téléversement Nightscout). Utilisez l'un, l'autre ou les deux. Pas un dispositif médical : les alarmes CamAPS font foi."
+        "en": "Local mode: Gladys reads the phone over the home Wi-Fi. Gladys Plus mode: the phone sends each value to Gladys from anywhere. Use one or both. Not a medical device: your CamAPS alarms remain the reference.",
+        "fr": "Mode local : Gladys lit le téléphone via le Wi-Fi de la maison. Mode Gladys Plus : le téléphone envoie chaque valeur à Gladys depuis n'importe où. Utilisez l'un, l'autre ou les deux. Pas un dispositif médical : les alarmes CamAPS font foi."
       },
       "links": [
         {
@@ -36,6 +39,24 @@
           "label": { "en": "GlucoDataHandler", "fr": "GlucoDataHandler" }
         }
       ]
+    },
+    {
+      "key": "plus_mode",
+      "type": "section",
+      "label": { "en": "Gladys Plus mode (anywhere)", "fr": "Mode Gladys Plus (partout)" },
+      "description": {
+        "en": "1) Paste your Open API key in the \"Gladys Plus webhooks\" block below and save. 2) Click \"Get the address to paste\" and copy the whole address, up to ?gdh=. 3) In GlucoDataHandler: Settings, Transfer values, Nightscout upload. Enable it, paste the address in the Nightscout URL, leave the API secret and the access token empty. 4) Click \"Test the Gladys Plus mode\".",
+        "fr": "1) Collez votre clé Open API dans le bloc « Webhooks Gladys Plus » plus bas et enregistrez. 2) Cliquez « Obtenir l'adresse à coller » et copiez toute l'adresse, jusqu'à ?gdh= compris. 3) Dans GlucoDataHandler : Paramètres, Transférer les valeurs, Téléversement Nightscout. Activez-le, collez l'adresse dans « URL Nightscout », laissez « API secret » et « Token d'accès » vides. 4) Cliquez « Tester le mode Gladys Plus »."
+      }
+    },
+    {
+      "key": "local_mode",
+      "type": "section",
+      "label": { "en": "Local mode (home Wi-Fi)", "fr": "Mode local (Wi-Fi de la maison)" },
+      "description": {
+        "en": "In GlucoDataHandler: Settings, Transfer values, Local web server. Enable \"Local web server\" and \"Open web server\", then fill in the two fields below and save.",
+        "fr": "Dans GlucoDataHandler : Paramètres, Transférer les valeurs, Serveur web local. Activez « Serveur web local » et « Ouvrir le serveur web », puis remplissez les deux champs ci-dessous et enregistrez."
+      }
     },
     {
       "key": "phone_address",
@@ -122,14 +143,30 @@
     {
       "key": "show_setup",
       "label": {
-        "en": "Show the Gladys Plus upload URL",
-        "fr": "Afficher l'adresse d'envoi Gladys Plus"
+        "en": "Get the address to paste in GlucoDataHandler (Gladys Plus)",
+        "fr": "Obtenir l'adresse à coller dans GlucoDataHandler (Gladys Plus)"
       },
       "timeout_seconds": 15
     },
     {
+      "key": "test_plus",
+      "label": { "en": "Test the Gladys Plus mode", "fr": "Tester le mode Gladys Plus" },
+      "description": {
+        "en": "Sends a test message (no glucose value) through Gladys Plus and tells when the phone last sent a value.",
+        "fr": "Envoie un message de test (sans glycémie) par Gladys Plus et indique le dernier envoi reçu du téléphone."
+      },
+      "timeout_seconds": 20
+    },
+    {
       "key": "test_local",
-      "label": { "en": "Test the local connection", "fr": "Tester la connexion locale" },
+      "label": {
+        "en": "Test the local mode and fetch the glucose now",
+        "fr": "Tester le mode local et récupérer la glycémie maintenant"
+      },
+      "description": {
+        "en": "Reads the phone right away and saves its latest value in Gladys. The phone must be on the home Wi-Fi.",
+        "fr": "Interroge tout de suite le téléphone et enregistre sa dernière valeur dans Gladys. Le téléphone doit être sur le Wi-Fi de la maison."
+      },
       "timeout_seconds": 15
     }
   ],
