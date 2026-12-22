@@ -6,6 +6,11 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Updated `ws`, the library that connects the integration to Gladys, to fix a
+  memory exhaustion vulnerability (GHSA-37g9-w4hg-h9qr).
+
 ## [0.1.2] - 2026-12-21
 
 ### Added
