@@ -90,6 +90,18 @@ Keep this URL secret: anyone who knows it can send values to your Gladys.
 Integrations → GlucoDataHandler → **Discovery**, then **Add** the Glycémie
 device.
 
+## Dashboard widget
+
+The **Glucose** widget shows the latest value (colored from your thresholds),
+the trend arrow, the change over 5 minutes and the chart.
+
+1. Add the Glycémie device first (above): the chart uses its history.
+2. Edit your dashboard and add the **Glucose** widget, in the GlucoDataHandler
+   section.
+3. Choose the **chart period** (12 hours by default) and save.
+
+When the data is lost, the value turns grey and the arrow disappears.
+
 ## Troubleshooting
 
 - **Local test fails**: the phone must be on the same Wi-Fi as Gladys, with

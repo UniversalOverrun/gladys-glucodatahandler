@@ -8,7 +8,8 @@ import { createLogger } from '@gladysassistant/integration-sdk';
 import { localBaseUrl, normalizeConfig } from './config.js';
 import { parseEntries } from './glucose.js';
 import { fetchLocalReadings } from './localSource.js';
-import { GlucoseTracker, buildDevice, deviceIds } from './sensor.js';
+import { GlucoseTracker, WIDGET_KEY, buildDevice, deviceIds } from './sensor.js';
+import { buildWidget } from './widget.js';
 
 const logger = createLogger({ name: 'app' });
 
@@ -104,6 +105,10 @@ export function registerHandlers(
     if (readings.length > 0) lastUpload = tracker.now();
     await tracker.ingest(readings, config, 'gladys-plus');
   });
+
+  gladys.onWidgetGet(WIDGET_KEY, async ({ settings }) =>
+    buildWidget(gladys, await tracker.load(), settings, tracker.now()),
+  );
 
   gladys.onWebhookUpdated(() => reportStatus());
 

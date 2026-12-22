@@ -170,6 +170,42 @@
       "timeout_seconds": 15
     }
   ],
+  "widgets": [
+    {
+      "key": "glucose",
+      "label": { "en": "Glucose", "fr": "Glycémie" },
+      "description": {
+        "en": "Latest value, trend arrow, change and history chart. Not a medical device.",
+        "fr": "Dernière valeur, flèche, variation et graphique. Pas un dispositif médical."
+      },
+      "icon": "droplet",
+      "settings": [
+        {
+          "key": "interval",
+          "type": "select",
+          "label": { "en": "Chart period", "fr": "Période du graphique" },
+          "required": false,
+          "default": "last-twelve-hours",
+          "options": [
+            { "value": "last-hour", "label": { "en": "Last hour", "fr": "Dernière heure" } },
+            {
+              "value": "last-twelve-hours",
+              "label": { "en": "Last 12 hours", "fr": "12 dernières heures" }
+            },
+            {
+              "value": "last-day",
+              "label": { "en": "Last 24 hours", "fr": "24 dernières heures" }
+            },
+            {
+              "value": "last-three-days",
+              "label": { "en": "Last 3 days", "fr": "3 derniers jours" }
+            },
+            { "value": "last-week", "label": { "en": "Last week", "fr": "Dernière semaine" } }
+          ]
+        }
+      ]
+    }
+  ],
   "scene_triggers": [
     {
       "key": "glucose_level_changed",

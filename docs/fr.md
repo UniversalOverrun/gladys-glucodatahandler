@@ -108,6 +108,19 @@ Intégrations → GlucoDataHandler → **Découverte**, puis **Ajouter** sur
 l'appareil Glycémie. Placez-le dans une pièce et ajoutez ses valeurs à votre
 tableau de bord.
 
+## Widget du tableau de bord
+
+Le widget **Glycémie** montre la dernière valeur (colorée selon vos seuils),
+la flèche de tendance, la variation sur 5 minutes et le graphique.
+
+1. Ajoutez d'abord l'appareil Glycémie (ci-dessus) : le graphique utilise son
+   historique.
+2. Sur le tableau de bord, passez en modification et ajoutez le widget
+   **Glycémie**, dans la section GlucoDataHandler.
+3. Choisissez la **période du graphique** (12 heures par défaut) et enregistrez.
+
+Quand les données sont perdues, la valeur devient grise et la flèche disparaît.
+
 ## Exemples de scènes
 
 - Déclencheur « Le niveau de glycémie a changé », niveau **Très bas** →

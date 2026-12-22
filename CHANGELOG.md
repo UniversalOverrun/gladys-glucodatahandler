@@ -8,6 +8,8 @@ uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- "Glucose" dashboard widget: latest value, trend arrow, change over 5 minutes
+  and history chart.
 - "Test the Gladys Plus mode" button: checks the whole path through Gladys
   Plus without adding a glucose value, and tells when the phone last sent one.
 
