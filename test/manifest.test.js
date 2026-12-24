@@ -28,6 +28,11 @@ test('the scene trigger and the webhook the code uses are declared', () => {
   assert.deepEqual(keysOf(manifest.webhooks), [WEBHOOK_KEY]);
 });
 
+test('both transports are declared: the home Wi-Fi and the Gladys Plus webhook', () => {
+  // Without transports the catalog's Local / Cloud filters never list it.
+  assert.deepEqual(manifest.transports, ['local', 'cloud']);
+});
+
 test('scene triggers require Gladys >= 5.1.0', () => {
   assert.match(manifest.gladys_version, />=\s*5\.1\.0/);
 });
