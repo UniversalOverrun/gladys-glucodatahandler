@@ -6,6 +6,11 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The integration declares its `local` and `cloud` transports (home Wi-Fi and
+  Gladys Plus webhook), so the catalog's Local and Cloud filters now list it.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
