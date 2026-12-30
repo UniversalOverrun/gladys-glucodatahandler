@@ -35,8 +35,8 @@ variables.
 
 Use one, the other, or both (duplicate values are ignored).
 
-Gladys may show a **Prefer the local connection** toggle in the configuration.
-It has no effect here: every mode you set up stays active, whether the toggle
+Gladys may show a toggle to **prefer the local connection (LAN)** in the
+configuration. It has no effect here: every mode you set up stays active, whether the toggle
 is on or off. To turn the local mode off, clear the phone address. To turn the
 Gladys Plus mode off, disable the Nightscout upload in GlucoDataHandler.
 

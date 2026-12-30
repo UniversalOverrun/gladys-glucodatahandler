@@ -38,8 +38,8 @@ variables.
 Vous pouvez utiliser l'une, l'autre, ou les deux en même temps (les valeurs en
 double sont ignorées).
 
-Gladys peut afficher un bouton **Préférer la connexion locale** dans la
-configuration. Il n'a pas d'effet ici : chaque mode que vous configurez reste
+Gladys peut afficher, dans la configuration, un bouton pour **privilégier la
+connexion locale (LAN)**. Il n'a pas d'effet ici : chaque mode que vous configurez reste
 actif, que ce bouton soit activé ou non. Pour couper le mode local, videz
 l'adresse du téléphone. Pour couper le mode Gladys Plus, désactivez le
 téléversement Nightscout dans GlucoDataHandler.
