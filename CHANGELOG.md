@@ -12,6 +12,11 @@ uses [semantic versioning](https://semver.org/).
   mark and its reason when the phone answers over Wi-Fi without giving a recent
   value.
 
+### Changed
+
+- The integration declares its `local` and `cloud` transports (home Wi-Fi and
+  Gladys Plus webhook), so the catalog's Local and Cloud filters now list it.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
