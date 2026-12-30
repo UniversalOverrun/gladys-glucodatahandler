@@ -33,6 +33,25 @@ se déclenche qu'au changement de niveau, pas à chaque valeur. Dans la scène,
 `glucose`, `trend`, `level` et `previous_level` sont disponibles comme
 variables.
 
+## Le badge Local / Cloud
+
+Dans l'onglet **Appareils**, un badge sur la carte Glycémie indique par où
+passe la glycémie en ce moment :
+
+| Badge           | Signification                                                        |
+| --------------- | -------------------------------------------------------------------- |
+| **Local**       | le téléphone répond sur le Wi-Fi de la maison                        |
+| **Cloud**       | les valeurs arrivent par Gladys Plus, par exemple hors de chez vous  |
+| **Injoignable** | plus aucune valeur, ni en Wi-Fi ni par Gladys Plus                   |
+| Point orange    | dégradé : le téléphone répond en Wi-Fi, mais quelque chose ne va pas |
+
+Passez la souris sur le badge pour lire la raison d'un état dégradé : le
+téléphone refuse le secret API, ou il n'a pas de glycémie récente. Le résumé
+au-dessus des appareils le compte alors comme « Dégradé ». Avec les deux modes
+à la maison, le badge indique Local. Après un changement, il peut mettre
+quelques minutes à suivre (5 minutes de Local à Cloud, le délai « Données
+perdues » pour Injoignable).
+
 ## Deux façons de recevoir la glycémie
 
 Vous pouvez utiliser l'une, l'autre, ou les deux en même temps (les valeurs en

@@ -6,6 +6,12 @@ uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Local / Cloud / Unreachable badge on the Glycémie device, with a "degraded"
+  mark and its reason when the phone answers over Wi-Fi without giving a recent
+  value.
+
 ### Changed
 
 - The integration declares its `local` and `cloud` transports (home Wi-Fi and
