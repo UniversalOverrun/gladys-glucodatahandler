@@ -8,6 +8,10 @@ import { localBaseUrl } from './config.js';
 
 const TIMEOUT_MS = 5000;
 
+// The phone answered, but without giving its values: unlike a network error,
+// this is not "away from home", so the transport badge reports it.
+const refused = (message) => Object.assign(new Error(message), { answered: true });
+
 /**
  * Fetch the latest readings from the phone.
  * @returns {Promise<ReturnType<typeof parseEntries>>}
@@ -21,8 +25,8 @@ export async function fetchLocalReadings(config, fetchImpl = fetch) {
     headers,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
-  if (response.status === 401) throw new Error('invalid api secret');
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (response.status === 401) throw refused('invalid api secret');
+  if (!response.ok) throw refused(`HTTP ${response.status}`);
   // GlucoDataHandler answers the plain text "Error" when it has no value yet.
   return parseEntries(await response.text());
 }

@@ -28,6 +28,7 @@ npx github:GladysAssistant/integration-store .   # store admission checks
 index.js            SDK bootstrap
 src/app.js          handlers: poll, webhook, actions, config
 src/sensor.js       the Glycémie device and the reading tracker
+src/transport.js    the Local / Cloud badge of the device
 src/glucose.js      pure parsing and classification helpers
 src/localSource.js  local web server client
 src/config.js       defaults and normalization

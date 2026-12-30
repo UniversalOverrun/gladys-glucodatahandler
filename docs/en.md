@@ -31,6 +31,24 @@ low, normal, high, very high, data lost). It fires on a level change only, not
 on every value. Scenes get `glucose`, `trend`, `level` and `previous_level` as
 variables.
 
+## The Local / Cloud badge
+
+In the **Devices** tab, a badge on the Glycémie card tells which road the
+glucose takes right now:
+
+| Badge           | Meaning                                                            |
+| --------------- | ------------------------------------------------------------------ |
+| **Local**       | the phone answers over the home Wi-Fi                              |
+| **Cloud**       | the values come through Gladys Plus, for example away from home    |
+| **Unreachable** | no value any more, neither over Wi-Fi nor through Gladys Plus      |
+| Orange dot      | degraded: the phone answers over Wi-Fi, but something needs fixing |
+
+Hover the badge to read the reason of a degraded state: the phone refuses the
+API secret, or it has no recent glucose value. The summary above the devices
+then counts it as "Degraded". With both modes at home, the badge shows Local.
+After a change, it can take a few minutes to follow (5 minutes from Local to
+Cloud, the "Data lost" delay to Unreachable).
+
 ## Two ways to receive the glucose
 
 Use one, the other, or both (duplicate values are ignored).

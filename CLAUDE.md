@@ -34,6 +34,7 @@ pushing.
 index.js            SDK bootstrap only
 src/app.js          handlers (poll, webhook, actions, config), testable
 src/sensor.js       the Glycémie device + GlucoseTracker (dedupe, states, scene events)
+src/transport.js    the Local / Cloud / Unreachable badge of the device
 src/widget.js       the Glucose dashboard widget
 src/glucose.js      pure helpers (Nightscout parsing, levels, trends)
 src/localSource.js  GlucoDataHandler local web server client

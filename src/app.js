@@ -9,6 +9,7 @@ import { localBaseUrl, normalizeConfig } from './config.js';
 import { parseEntries } from './glucose.js';
 import { fetchLocalReadings } from './localSource.js';
 import { GlucoseTracker, WIDGET_KEY, buildDevice, deviceIds } from './sensor.js';
+import { TransportReporter } from './transport.js';
 import { buildWidget } from './widget.js';
 
 const logger = createLogger({ name: 'app' });
@@ -42,6 +43,7 @@ export function registerHandlers(
 ) {
   let config = normalizeConfig();
   const tracker = new GlucoseTracker(gladys, storage, now);
+  const transport = new TransportReporter(gladys, tracker);
   let lastLocalError = null;
   // When the phone last sent values through Gladys Plus, since this start.
   let lastUpload = null;
@@ -50,10 +52,23 @@ export function registerHandlers(
 
   const publishDevices = () => gladys.publishDiscoveredDevices([buildDevice(gladys)]);
 
+  // Every read of the phone goes through here, so the badge knows its outcome.
+  async function queryPhone() {
+    const askedConfig = config;
+    try {
+      const readings = await fetchLocalReadings(askedConfig, fetchImpl);
+      if (askedConfig === config) transport.phoneAnswered();
+      return readings;
+    } catch (err) {
+      if (err.answered && askedConfig === config) transport.phoneAnswered({ refused: true });
+      throw err;
+    }
+  }
+
   async function readLocal() {
     if (!localBaseUrl(config)) return 0;
     try {
-      const readings = await fetchLocalReadings(config, fetchImpl);
+      const readings = await queryPhone();
       lastLocalError = null;
       return await tracker.ingest(readings, config, 'local');
     } catch (err) {
@@ -84,12 +99,14 @@ export function registerHandlers(
     if (device.external_id !== deviceIds(gladys).device) return;
     await tracker.republish();
     await readLocal();
+    await transport.publish(config, { force: true });
   });
 
   gladys.onPoll(async (device) => {
     if (device.external_id !== deviceIds(gladys).device) return;
     await readLocal();
     await tracker.checkStale(config);
+    await transport.publish(config);
   });
 
   gladys.onWebhook(WEBHOOK_KEY, async ({ method, body }) => {
@@ -102,8 +119,12 @@ export function registerHandlers(
       }
     }
     const readings = parseEntries(body);
-    if (readings.length > 0) lastUpload = tracker.now();
+    if (readings.length > 0) {
+      lastUpload = tracker.now();
+      transport.uploadReceived(readings);
+    }
     await tracker.ingest(readings, config, 'gladys-plus');
+    await transport.publish(config);
   });
 
   gladys.onWidgetGet(WIDGET_KEY, async ({ settings }) =>
@@ -200,7 +221,7 @@ export function registerHandlers(
       };
     }
     try {
-      const readings = await fetchLocalReadings(config, fetchImpl);
+      const readings = await queryPhone();
       const latest = readings[readings.length - 1];
       if (!latest) {
         return {
@@ -225,6 +246,8 @@ export function registerHandlers(
   gladys.onConfigUpdated(async (newConfig) => {
     config = normalizeConfig(newConfig);
     lastLocalError = null;
+    // The last answer came from the previous address or secret.
+    transport.forgetPhone();
     await reportStatus();
   });
 
@@ -235,6 +258,7 @@ export function registerHandlers(
       await reportStatus();
       await tracker.republish().catch((err) => logger.debug(`Republish skipped: ${err.message}`));
       await readLocal();
+      await transport.publish(config, { force: true });
     } catch (err) {
       logger.error('Post-connection initialization failed', err);
     }
